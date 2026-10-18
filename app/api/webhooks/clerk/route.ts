@@ -63,6 +63,9 @@ export async function POST(request: NextRequest) {
         const { id } = event.data
         if (!id) break
 
+        await sql`DELETE FROM sessions WHERE user_id = ${id}`
+        await sql`DELETE FROM study_sessions WHERE user_id = ${id}`
+        await sql`DELETE FROM mastery_events WHERE user_id = ${id}`
         await sql`DELETE FROM user_profiles WHERE clerk_user_id = ${id}`
         break
       }

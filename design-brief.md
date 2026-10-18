@@ -9,7 +9,6 @@
 | **Target Users** | Nursing students & review centers (B2C + B2B) |
 | **Tone** | Professional, confident, warm |
 | **Typography** | Clean sans-serif (Geist), heavy weight for headings |
-| **Country** | Philippines (PHP currency, PayMongo payments via GCash/Maya/card) |
 
 ---
 
@@ -91,11 +90,9 @@
   - **Monthly** — ₱349/month — Full access, all content areas, practice & mock exams
   - **Final Push** — ₱799 — 30-day intensive, everything + priority AI generation, analytics
 - Feature comparison list
-- "Subscribe" button → PayMongo checkout (GCash, Maya, card, Billease)
 - **Current plan status**: If subscribed, show active plan + expiry date + cancel option
 
 ### 10. Payment Flow
-- Redirect to PayMongo checkout page (external)
 - **Success page**: Confirmation, "Back to Dashboard" button
 - **Cancel page**: "Payment didn't go through? Try again" + support contact
 

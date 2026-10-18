@@ -68,8 +68,11 @@ export default function DownloadModal() {
   const [installed, setInstalled] = useState(true)
 
   useEffect(() => {
-    setPlatform(detectPlatform())
-    setInstalled(window.matchMedia("(display-mode: standalone)").matches)
+    const frame = requestAnimationFrame(() => {
+      setPlatform(detectPlatform())
+      setInstalled(window.matchMedia("(display-mode: standalone)").matches)
+    })
+    return () => cancelAnimationFrame(frame)
   }, [])
 
   useEffect(() => {

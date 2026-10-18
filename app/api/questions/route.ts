@@ -3,11 +3,13 @@ import { auth } from "@clerk/nextjs/server"
 import { sql, unsafesql } from "@/app/lib/db"
 import { handleError, AppError } from "@/app/lib/errors"
 import { createQuestionSchema, questionListSchema } from "@/app/lib/validation"
+import { requireAdmin } from "@/app/lib/admin"
 
 export async function GET(request: NextRequest) {
   try {
     const { userId } = await auth()
     if (!userId) throw new AppError("Unauthorized", 401)
+    await requireAdmin(userId)
 
     const raw = Object.fromEntries(request.nextUrl.searchParams)
     const parsed = questionListSchema.safeParse(raw)
@@ -57,6 +59,7 @@ export async function POST(request: NextRequest) {
   try {
     const { userId } = await auth()
     if (!userId) throw new AppError("Unauthorized", 401)
+    await requireAdmin(userId)
 
     const body = await request.json()
     const parsed = createQuestionSchema.safeParse(body)

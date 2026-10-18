@@ -45,11 +45,6 @@ Generic AI-generated questions without grounding can be factually wrong or misma
 - **AI:** Groq (`llama-3.3-70b-versatile`) for question generation + rationales, batch-generated and cached
 - **Database:** Postgres — question bank + user progress/analytics
 - **Auth:** Clerk (or equivalent)
-- **Payments:** PayMongo — Philippine-founded (YC-backed), single integration covering GCash, Maya, cards, and bank transfer
-  - Card fee: ~3.5% + ₱15/transaction
-  - E-wallet fee: ~3%
-  - Straight Stripe is a poor fit: Stripe PH is invite-only and settles PHP; direct GCash/Maya integration is fiddly without an aggregator
-  - GCash must be prominent at checkout — most PH buyers pay via GCash first, cards second, bank transfer third
 
 ---
 
@@ -93,7 +88,6 @@ Before writing production code:
 | 1    | Content validation with nursing contacts + PRC table of specifications research     |
 | 2–3  | MVP build: auth, question generation pipeline, 2 content areas, basic practice mode |
 | 4    | Mock exam mode + weak-area tracking                                                 |
-| 5    | PayMongo integration + landing page + soft launch to contacts' networks             |
 | 6+   | Iterate based on real usage data, expand content areas                              |
 
 ---

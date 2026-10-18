@@ -50,10 +50,6 @@ export const answerQuestionSchema = z.object({
   answer: z.string().min(1),
 })
 
-export const checkoutSchema = z.object({
-  plan: z.enum(["monthly", "final-push"]),
-})
-
 export const wrongChoiceKeysSchema = z.record(z.string(), z.string()).refine(
   (val) => Object.keys(val).length >= 1,
   { message: "wrongChoiceRationales needs at least 1 entry" },

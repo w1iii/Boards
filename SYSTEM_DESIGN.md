@@ -22,10 +22,8 @@ graph TB
                 API_S["/api/sessions<br/>Practice & Mock Exam"]
                 API_U["/api/users/progress"]
                 API_ST["/api/study/sessions<br/>AI Tutor"]
-                API_PAY["/api/payments/checkout"]
                 API_ON["/api/onboarding"]
                 API_SET["/api/settings"]
-                API_WH["/api/webhooks<br/>Clerk + PayMongo"]
                 API_HP["/api/health"]
             end
         end
@@ -35,7 +33,6 @@ graph TB
             SBANK["study-bank.ts<br/>Question Bank"]
             DB["db.ts<br/>@neondatabase/serverless"]
             VAL["validation.ts<br/>Zod 4"]
-            PM["paymongo.ts"]
             ERR["errors.ts"]
             NLP["nlp-topics.ts<br/>Content Bank"]
         end
@@ -44,7 +41,6 @@ graph TB
     subgraph "External Services"
         CLERK["Clerk 7<br/>Auth + User Mgmt"]
         GROQ["Groq<br/>llama-3.3-70b-versatile"]
-        PAY["PayMongo<br/>GCash / Maya / Card"]
         NEON[("Neon<br/>PostgreSQL")]
     end
 
@@ -150,17 +146,6 @@ erDiagram
         timestamptz completed_at
     }
 
-    subscriptions {
-        uuid id PK
-        text user_id FK
-        text plan "monthly|final-push"
-        text status "active|expired|cancelled"
-        timestamptz starts_at
-        timestamptz expires_at
-        text paymongo_session_id
-        timestamptz created_at
-    }
-
     user_profiles {
         text user_id PK
         text display_name
@@ -211,7 +196,6 @@ erDiagram
 
     user_profiles ||--o| sessions : "has sessions"
     user_profiles ||--o| study_sessions : "has study sessions"
-    user_profiles ||--o| subscriptions : "has subscription"
     user_profiles ||--o| mastery_events : "has mastery data"
     sessions }o--|| questions : "references"
     study_sessions }o--|| study_questions : "references"
@@ -235,8 +219,6 @@ erDiagram
 | AI Study Tutor | study/ | POST /api/study/sessions/[id]/message | study_sessions, study_questions | Groq AI |
 | Study Question Bank | — | POST /api/study/sessions | study_questions | — |
 | Pomodoro Timer | components/pomodoro-modal | — | — | — |
-| Subscription Payment | pricing/ | POST /api/payments/checkout | subscriptions | PayMongo |
-| Webhooks | — | POST /api/webhooks/* | — | Clerk, PayMongo |
 | Settings | dashboard/settings/ | GET/PATCH/DELETE /api/settings | user_profiles | — |
 | PWA | manifest, sw-register | — | — | — |
 
@@ -349,15 +331,13 @@ graph LR
     NEON["Neon<br/>PostgreSQL"]
     CLERK_CLOUD["Clerk Cloud<br/>Auth + User DB"]
     GROQ_API["Groq API<br/>AI Inference"]
-    PAY_CLOUD["PayMongo<br/>Payment Gateway"]
 
     DEV -->|git push| VERCEL
     VERCEL --> NEON
     VERCEL --> CLERK_CLOUD
     VERCEL --> GROQ_API
-    VERCEL --> PAY_CLOUD
 
     subgraph "Env Variables"
-        ENV["NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY<br/>CLERK_SECRET_KEY<br/>CLERK_WEBHOOK_SECRET<br/>DATABASE_URL<br/>GROQ_API_KEY<br/>PAYMONGO_SECRET_KEY"]
+        ENV["NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY<br/>CLERK_SECRET_KEY<br/>CLERK_WEBHOOK_SECRET<br/>DATABASE_URL<br/>GROQ_API_KEY"]
     end
 ```

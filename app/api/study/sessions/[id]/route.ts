@@ -43,6 +43,7 @@ export async function PATCH(
     if (session.rows.length === 0) throw new AppError("Session not found", 404)
 
     const sessionRow = session.rows[0] as Record<string, unknown>
+    if (sessionRow.completed_at) throw new AppError("Session is already completed", 409)
 
     if (body.status === "completed" && body.summary) {
       const parsed = studySessionSchema.safeParse(body.summary)
@@ -51,14 +52,16 @@ export async function PATCH(
       const { concepts_covered, weak_concepts, score_pct } = parsed.data
       const contentArea = sessionRow.content_area as string
 
-      await sql`
+      const updated = await sql`
         UPDATE study_sessions
         SET completed_at = now(),
             transcript_json = ${JSON.stringify(body.transcript ?? [])}::jsonb,
             weak_concepts = ${JSON.stringify(weak_concepts)}::jsonb,
             score_pct = ${score_pct}
-        WHERE id = ${id}
+        WHERE id = ${id} AND user_id = ${userId} AND completed_at IS NULL
+        RETURNING id
       `
+      if (updated.rows.length === 0) throw new AppError("Session is already completed", 409)
 
       const conceptCount = concepts_covered.length
       for (const concept of concepts_covered) {
@@ -66,6 +69,7 @@ export async function PATCH(
         await sql`
           INSERT INTO mastery_events (user_id, content_area, weight, source, ref_id, correct)
           VALUES (${userId}, ${contentArea}, ${STUDY_WEIGHT}, 'study', ${id}, ${!isWeak})
+          ON CONFLICT (user_id, ref_id) WHERE source = 'study' AND ref_id IS NOT NULL DO NOTHING
         `
       }
 

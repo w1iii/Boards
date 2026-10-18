@@ -55,7 +55,7 @@ export async function POST(
     const { id } = await context.params
 
     const session = await sql`
-      SELECT mode, content_area, question_ids, answers, retries, first_try_correct FROM study_sessions
+      SELECT mode, content_area, question_ids, answers, retries, first_try_correct, completed_at FROM study_sessions
       WHERE id = ${id} AND user_id = ${userId}
     `
     if (session.rows.length === 0) throw new AppError("Session not found", 404)
@@ -66,6 +66,7 @@ export async function POST(
     const answers = (row.answers as Record<string, string>) ?? {}
     const retries = Number(row.retries ?? 0)
     const firstTryCorrect = Number(row.first_try_correct ?? 0)
+    if (row.completed_at) throw new AppError("Session is already completed", 409)
 
     const questions = await sql`
       SELECT id, text, correct_answer FROM study_questions WHERE id = ANY(${questionIds})
@@ -81,8 +82,7 @@ export async function POST(
     }
 
     const total = results.length || 1
-    const mastery = firstTryCorrect - retries
-    const score_pct = Math.max(0, Math.round((mastery / total) * 100))
+    const score_pct = Math.max(0, Math.round((firstTryCorrect / total) * 100))
 
     let concepts_covered: string[] = []
     let weak_concepts: string[] = []
@@ -103,21 +103,24 @@ export async function POST(
       score_pct,
     })
 
-    await sql`
+    const updated = await sql`
       UPDATE study_sessions
       SET completed_at = now(),
           weak_concepts = ${JSON.stringify(weak_concepts)}::jsonb,
           score_pct = ${score_pct},
           retries = ${retries},
           first_try_correct = ${firstTryCorrect}
-      WHERE id = ${id}
+      WHERE id = ${id} AND user_id = ${userId} AND completed_at IS NULL
+      RETURNING id
     `
+    if (updated.rows.length === 0) throw new AppError("Session is already completed", 409)
 
     for (const concept of concepts_covered) {
       const isWeak = weak_concepts.includes(concept)
       await sql`
         INSERT INTO mastery_events (user_id, content_area, weight, source, ref_id, correct)
         VALUES (${userId}, ${contentArea}, ${STUDY_WEIGHT}, 'study', ${id}, ${!isWeak})
+        ON CONFLICT (user_id, ref_id) WHERE source = 'study' AND ref_id IS NOT NULL DO NOTHING
       `
     }
 

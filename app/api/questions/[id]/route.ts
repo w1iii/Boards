@@ -2,6 +2,7 @@ import { NextResponse } from "next/server"
 import { auth } from "@clerk/nextjs/server"
 import { sql } from "@/app/lib/db"
 import { handleError, AppError } from "@/app/lib/errors"
+import { requireAdmin } from "@/app/lib/admin"
 
 export async function GET(
   _request: Request,
@@ -10,6 +11,7 @@ export async function GET(
   try {
     const { userId } = await auth()
     if (!userId) throw new AppError("Unauthorized", 401)
+    await requireAdmin(userId)
 
     const { id } = await context.params
 

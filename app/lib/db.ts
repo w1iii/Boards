@@ -62,7 +62,8 @@ export const getProgressAgg = cache(async (userId: string) => {
 
 export const deleteUserData = async (userId: string) => {
   await sql`DELETE FROM sessions WHERE user_id = ${userId}`
-  await sql`DELETE FROM subscriptions WHERE user_id = ${userId}`
+  await sql`DELETE FROM study_sessions WHERE user_id = ${userId}`
+  await sql`DELETE FROM mastery_events WHERE user_id = ${userId}`
   await sql`DELETE FROM user_profiles WHERE clerk_user_id = ${userId}`
 }
 

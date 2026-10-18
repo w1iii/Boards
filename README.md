@@ -15,7 +15,6 @@ AI-powered practice exam platform for the Philippine Nursing Licensure Exam (NLE
 - **Study guides & curriculum** — 400+ curated concepts across 5 NLE content areas
 - **Pomodoro timer** — configurable focus/break with audio chimes and motivational quotes
 - **Clerk authentication** — email/password, Google OAuth, SSO, admin gating via `ADMIN_EMAILS`
-- **Subscription payments** — PayMongo checkout (GCash, Maya, cards, Billease)
 - **PWA support** — offline fallback, installable, service worker
 
 Content areas follow the PRC's official NLE table of specifications: Community Health, Maternal & Child, Adult Health (Parts 1 & 2), and Psychiatric Nursing.
@@ -30,7 +29,6 @@ Content areas follow the PRC's official NLE table of specifications: Community H
 | Database   | PostgreSQL (Neon) + `@neondatabase/serverless`          |
 | Auth       | Clerk 7 (`@clerk/nextjs`)                               |
 | AI         | Groq (`groq-sdk` 1.3) — `llama-3.3-70b-versatile`      |
-| Payments   | PayMongo                                                |
 | Validation | Zod 4                                                   |
 | Webhooks   | Svix (Clerk signature verification)                     |
 
@@ -41,7 +39,6 @@ Content areas follow the PRC's official NLE table of specifications: Community H
 - PostgreSQL database (Neon recommended)
 - Clerk account (Publishable + Secret keys)
 - Groq API key
-- (Optional) PayMongo secret key for payment flows
 
 ## Installation
 
@@ -68,7 +65,6 @@ Required environment variables:
 | `GROQ_API_KEY`                      | Groq API key for question generation     |
 | `NEXT_PUBLIC_CLERK_SIGN_IN_URL`     | e.g. `/sign-in`                          |
 | `NEXT_PUBLIC_CLERK_SIGN_UP_URL`     | e.g. `/sign-up`                          |
-| `PAYMONGO_SECRET_KEY`               | (Optional) PayMongo secret key           |
 
 ## Database Setup
 
@@ -78,7 +74,7 @@ Run migrations (requires `DATABASE_URL` in `.env.local`):
 npm run db:migrate
 ```
 
-Migrations live in `migrations/` and create all tables: `questions`, `sessions`, `subscriptions`, `user_profiles`, `study_sessions`, `study_questions`, and `mastery_events`.
+Migrations live in `migrations/` and create all tables: `questions`, `sessions`, `user_profiles`, `study_sessions`, `study_questions`, and `mastery_events`.
 
 ## Usage
 
@@ -119,9 +115,7 @@ Typical flow:
 | POST   | `/api/sessions/[id]/answer`     | Submit answer                      |
 | GET    | `/api/sessions/[id]/results`    | Get session results                |
 | GET    | `/api/users/progress`           | Get progress analytics             |
-| POST   | `/api/payments/checkout`        | Create PayMongo checkout           |
 | POST   | `/api/webhooks/clerk`           | Clerk webhook handler              |
-| POST   | `/api/webhooks/paymongo`        | PayMongo webhook handler           |
 | GET    | `/api/study/sessions`           | List study sessions                |
 | POST   | `/api/study/sessions`           | Create study session               |
 | POST   | `/api/study/sessions/[id]/message` | Send message in study session   |
@@ -141,7 +135,7 @@ Typical flow:
 
 ```
 app/
-  api/                          # API routes (questions, sessions, users, payments, study, webhooks)
+  api/                          # API routes (questions, sessions, users, study, webhooks)
   components/                   # Shared UI components (nav, modals, shells)
   contexts/                     # React contexts (Pomodoro timer)
   lib/                          # Core logic (DB, types, validation, AI generation, study engine)
@@ -161,7 +155,7 @@ migrations/                     # 10 SQL schema migrations
 
 ## Status
 
-Core loop works end-to-end: landing → auth → onboarding → dashboard → practice/mock-exam → results → review. Interactive study tutor, progress analytics, PWA, Pomodoro timer, and payment integration are functional.
+Core loop works end-to-end: landing → auth → onboarding → dashboard → practice/mock-exam → results → review. Interactive study tutor, progress analytics, PWA, and Pomodoro timer are functional.
 
 ## License
 

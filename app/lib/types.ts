@@ -69,14 +69,3 @@ export interface UserProfile {
   updated_at: string
 }
 
-export interface Subscription {
-  id: string
-  user_id: string
-  plan: "monthly" | "final-push"
-  status: "active" | "expired" | "cancelled"
-  starts_at: string
-  expires_at: string
-  paymongo_session_id?: string
-  created_at: string
-}
-
