@@ -7,6 +7,7 @@ import EncouragementModal from "@/app/components/encouragement-modal"
 import FadeIn from "@/app/components/motion/fade-in"
 import { Stagger, StaggerItem } from "@/app/components/motion/stagger"
 import { getProfile, getProgressAgg, getAreaBreakdown } from "@/app/lib/db"
+import { getRandomQuote } from "@/app/data/break-quotes"
 
 const AREA_LABELS: Record<string, string> = {
   "nlp-i": "NP I — Community Health",
@@ -111,6 +112,7 @@ async function DashboardStats({ userId }: { userId: string }) {
   const { totalAnswered, totalCorrect } = await getProgressAgg(userId)
   const overallScore = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0
   const areaBreakdown = await getAreaBreakdown(userId)
+  const quote = getRandomQuote()
 
   const profile = await getProfile(userId)
   const contentAreas = (profile?.content_areas as string[]) || []
@@ -204,7 +206,8 @@ async function DashboardStats({ userId }: { userId: string }) {
           <div className="bg-primary p-8 rounded-3xl text-white relative overflow-hidden">
             <div className="absolute -right-8 -top-8 w-32 h-32 bg-white/10 rounded-full blur-2xl" />
             <h3 className="font-headline-lg mb-4 italic">Study Tip</h3>
-            <p className="font-body-md italic opacity-90 leading-relaxed">&ldquo;Just like a patient assessment, some questions require a deeper look. Read the rationale before discharging your focus.&rdquo;</p>
+            <p className="font-body-md italic opacity-90 leading-relaxed">&ldquo;{quote.text}&rdquo;</p>
+            <p className="font-label-caps text-xs opacity-75 mt-3">— {quote.author}</p>
             <div className="mt-4 flex justify-end">
               <span className="material-symbols-outlined text-3xl opacity-50">format_quote</span>
             </div>
